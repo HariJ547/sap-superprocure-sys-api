@@ -1,0 +1,42 @@
+api:
+  id: "20745227"
+  
+tms:
+  superprocure:
+    host: "superprocure-orchestration-prc-api-plkk5q.m98vj.sgp-s1.cloudhub.io"
+    port: "443"
+    path:
+      miroPayment: "/api/miroPayment"
+      miroPostAccount: "/api/miroPostAccount"
+      serviceEntry: "/api/serviceEntry"
+      cancelTransaction: "/api/cancelTransaction"
+      goodsReceivedNotes: "/api/goodsReceivedNotes"
+      ibd: "/api/ibd"
+      invoiceDetails: "/api/invoiceDetails"
+      requisitionCreate: "/api/requisitionCreate"
+      tripDetails: "/api/tripDetails"
+    clientId: "7a79ebf7d10c43e9a9fd2e41eacc9c02"
+    clientSecret: "5EaDc137CD35492dB0025cC96A724a73"
+    
+sap:
+  token:
+    host: "13.127.42.162"
+    port: "442"
+    userName: "geq_odata"
+    password: "Geq@7890"
+    path: 
+      requisitionResponse: "/igwj/odata/SAP/YTMS_REQID_UPD_SRV"
+      tripdetails: "/igwj/odata/SAP/YTMS_TRIP_DETAILS_SRV"
+      servicePo: "/igwj/odata/SAP/YTMS_SRV_PO_CREATE_SRV"
+      miroPark: "/igwj/odata/SAP/YLF_MIRO_DOCPOST_SRV"
+      tracking: "/igwj/odata/SAP/YTMS_DELIVERY_STATUS_SRV"
+  url:
+    requisitionResponse: "https://13.127.42.162:442/igwj/odata/SAP/YTMS_REQID_UPD_SRV/HeaderSe"
+    tripDetails: "https://13.127.42.162:442/igwj/odata/SAP/YTMS_TRIP_DETAILS_SRV/HeaderSet"
+    servicePo: "https://13.127.42.162:442/igwj/odata/SAP/YTMS_SRV_POCREATE_SRV/ServiceSet"
+    miroPark: "https://13.127.42.162:442/igwj/odata/SAP/YLF_MIRO_DOCPOST_SRV/HeaderSet"
+    tracking: "https://13.127.42.162:442/igwj/odata/SAP/YTMS_DELIVERY_STATUS_SRV/HeaderSet"
+        
+
+    
+    

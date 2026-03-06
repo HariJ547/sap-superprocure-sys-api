@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="post-service-po-main-flow" doc:id="e104ddd6-9b96-40aa-889d-ebc43e911b44" >
+		<ee:transform doc:name="payload and objectStore key" doc:id="5856818d-8e20-4ccc-9b09-a0396b6e5ac5" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="flowName" ><![CDATA["post-service-po-main-flow"]]></ee:set-variable>
+				<ee:set-variable variableName="inputPayload" ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-variable>
+				<ee:set-variable variableName="key" ><![CDATA["servicePoToken"]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Start Logger" doc:id="d5b6124c-bbe4-4c43-b450-246ce3be1498" message='#[output application/json&#10;---&#10;{&#10;	"flowName": vars.flowName,&#10;	"tracePoint": "START"&#10;}]'/>
+		<flow-ref doc:name="common-token-retrieve-flow" doc:id="c5d262e6-8bb0-4124-bb91-a0f9e49934de" name="common-token-retrieve-flow"/>
+		<ee:transform doc:name="Attributes &amp; SAP REST API Details" doc:id="c5ae1421-e967-4504-a1b2-2109b88feaef" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+vars.inputPayload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="attributesDetails" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "POST",
+	"url": Mule::p('sap.url.servicePo'),
+	"headers": vars.sapTokenPayload
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="common-sap-rest-api-flow" doc:id="53c0c788-731e-4f47-a68b-8923bb33dee1" name="common-sap-rest-api-flow"/>
+		<ee:transform doc:name="Final Response" doc:id="72f0323b-6ab6-43f9-a84d-f2175be8a1bf" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="httpStatus" ><![CDATA[attributes.statusCode]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Logger" doc:id="a31f003b-16b6-4396-b876-88085eb19121" message='#[output application/json&#10;---&#10;{&#10;	"flowName": vars.flowName,&#10;	"tracePoint": "END",&#10;	"statusCode": vars.httpStatus&#10;}]' />
+	</sub-flow>
+</mule>

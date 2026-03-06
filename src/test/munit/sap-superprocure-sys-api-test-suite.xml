@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="sap-superprocure-sys-api-test-suite.xml" />
+	<munit:test name="post:\cancelTransaction" doc:id="877328cb-8a7d-4eee-8513-8837c5325100" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="a122cbdc-b554-425d-add0-74f29be2d3aa" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="post:\cancelTransaction" doc:id="cf0e698d-01df-4b38-aa72-37773bb3c678" name="post:\cancelTransaction:application\json:sap-superprocure-sys-api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="post:\goodsReceivedNotes" doc:id="5b3f9dc0-2600-45a3-bbfb-90e17d9514c7" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="a746da32-64f5-4df5-9847-6d5892423892" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="post:\goodsReceivedNotes" doc:id="70593062-5b8c-4122-83e0-5eda494eea58" name="post:\goodsReceivedNotes:application\json:sap-superprocure-sys-api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="post:\ibd" doc:id="5980c79e-e763-4a1d-b86c-ffb08757b516" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="2cc179ce-26e3-4e5e-91b3-b36a8576a6dd" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="post:\ibd" doc:id="12a70a39-4318-4335-9d55-ae5c3ee8473a" name="post:\ibd:application\json:sap-superprocure-sys-api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="post:\invoiceDetails" doc:id="b2f82928-782d-4337-8097-10fdd632736f" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="abf8b477-7b5d-4c19-83d7-194c0bd9cf2a" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="post:\invoiceDetails" doc:id="f25d6262-be35-406e-8650-331c8be3070a" name="post:\invoiceDetails:application\json:sap-superprocure-sys-api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="post:\miroAccount" doc:id="91cb52e0-237e-44c1-9f1e-8c15ea9d3d92" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="7f93893d-228b-4e23-a874-8f02119d81b2" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="post:\miroAccount" doc:id="02cc8b10-cb85-4a0b-9129-f1f2d91bea70" name="post:\miroAccount:application\json:sap-superprocure-sys-api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="post:\miroPayment" doc:id="8ed43053-270e-4a2b-bec2-4b36dd683684" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="2e36d443-df6c-48c3-9872-3a905ff6afe3" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="post:\miroPayment" doc:id="520672d3-e7f9-4729-87c7-eb45a15d0287" name="post:\miroPayment:application\json:sap-superprocure-sys-api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="post:\requisition\create" doc:id="d68d557c-60ec-4c4a-98ab-0076249d4191" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="6ad9b548-5d3f-4e3f-b6a0-73e86e7607da" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="post:\requisition\create" doc:id="45c2ef26-03c6-4d18-b7cf-13d2b6656124" name="post:\requisition\create:application\json:sap-superprocure-sys-api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="post:\serviceEntry" doc:id="bf4bd018-8656-4064-8189-4780497a84af" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="6d054de8-b46a-4c73-bb14-12cfa21bb4db" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="post:\serviceEntry" doc:id="211a6c52-4935-4ba8-80f4-e431c7eb44c5" name="post:\serviceEntry:application\json:sap-superprocure-sys-api-config"/>
+		</munit:execution>
+	</munit:test>
+
+
+</mule>

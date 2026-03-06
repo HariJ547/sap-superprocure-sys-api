@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<sub-flow name="common-https-flow" doc:id="14d19a63-7efd-4995-b1f0-84781bca6f59" >
+		<logger level="INFO" doc:name="Before Logger" doc:id="99118717-c3aa-4de2-bf79-485d8db4dfb9" message='#[output application/json&#10;---&#10;{&#10;	"flowName": vars.flowName,&#10;	"tracePoint": "BEFORE REQUEST",&#10;	"requestPayload": payload&#10;}]'/>
+		<http:request doc:name="HTTPS Request" doc:id="dfc22a8e-a6f3-4b09-9fd2-0329cdd0c44f" method="#[vars.httpDetails.method]" path="#[vars.httpDetails.path]" config-ref="HTTP_Request_config" responseTimeout="#[300000]">
+			<http:headers ><![CDATA[#[vars.httpDetails.headers]]]></http:headers>
+		</http:request>
+		<logger level="INFO" doc:name="After Logger" doc:id="65eb84e4-a943-4c5f-bcf7-ddc681127e59" message='#[output application/json&#10;---&#10;{&#10;	"flowName": vars.flowName,&#10;	"tracePoint": "AFTER REQUEST",&#10;	"responsePayload": payload&#10;}]'/>
+	</sub-flow>
+	<sub-flow name="common-token-retrieve-flow" doc:id="7e66ae08-e350-4d91-85f8-75fa3c95d1b8">
+		<os:retrieve doc:name="Retrieve" doc:id="f10724dc-5c8f-48a8-80ef-2985dbbe8cab" key="#[vars.key]" objectStore="Object_store" target="sapTokenPayload" />
+	</sub-flow>
+	<flow name="requisition-response-token-flow" doc:id="f4f22fe2-4913-4d66-ba1a-11a9f1b9dd18" >
+		<scheduler doc:name="Scheduler" doc:id="6cde22b2-c850-44e8-8702-ecf7f4da348a" >
+			<scheduling-strategy >
+				<cron expression="${cron}"/>
+			</scheduling-strategy>
+		</scheduler>
+		<ee:transform doc:name="Requisition Response  HTTP Details" doc:id="0dc2a9f4-266c-4319-94bf-a735f9e0eee3">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="httpTokenDetails"><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"host": Mule::p('sap.token.host'),
+	"port": Mule::p('sap.token.port'),
+	"method": "GET",
+	"path": Mule::p('sap.token.path.requisitionResponse'),
+	"auth": {
+		"userName": Mule::p('sap.token.userName'),
+		"password": Mule::p('sap.token.password')
+	},
+	"headers": {
+		"X-CSRF-Token": "fetch",
+		"Content-Type": "application/json"
+	}
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<http:request method="#[vars.httpTokenDetails.method]" doc:name="HTTPS Request" doc:id="7cfbc461-d5b7-4640-93b4-ed31d6833987" config-ref="HTTPS_Req_SAP_Token" path="#[vars.httpTokenDetails.path]" responseTimeout="#[300000]">
+			<http:headers><![CDATA[#[vars.httpTokenDetails.headers]]]></http:headers>
+		</http:request>
+		<ee:transform doc:name="final response" doc:id="358fa009-5131-452f-92af-cae4af3b6cac">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+ {
+		"Cookie": (attributes.headers[7] splitBy ";")[0] ++ ";" ++ (attributes.headers[8] splitBy ";")[0] ++ ";" ++ (attributes.headers[6] splitBy ";")[0] ++ ";",
+		"X-CSRF-Token": attributes.headers.'x-csrf-token',
+		"Content-Type": "application/json"
+	}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<os:store doc:id="b70f91b1-fdc6-417e-ae06-d60901dfce0b" key="requisitionResponseToken" objectStore="Object_store" />
+		<logger level="INFO" doc:name="After Logger" doc:id="9f2138fd-5f95-40df-9be9-8c9edc6fab6b" message='#[output application/json&#10;---&#10;{&#10;	"flowName": "requisition-response-token-flow",&#10;	"tracePoint": "AFTER REQUEST",&#10;	"responsePayload": payload&#10;}]' />
+		<error-handler ref="global-error-handler" />
+	</flow>
+	<flow name="service-po-token-flow" doc:id="5d49ace8-e033-4a88-a4c0-c4be2ffe3b12" >
+		<scheduler doc:name="Scheduler" doc:id="7bb05bcf-303d-444c-854b-b0b07369b1c6" >
+			<scheduling-strategy >
+				<cron expression="${cron}" />
+			</scheduling-strategy>
+		</scheduler>
+		<ee:transform doc:name="Service PO HTTP Details" doc:id="beafdfb2-d543-41fa-81fd-c657f15dc05c" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="httpTokenDetails" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"host": Mule::p('sap.token.host'),
+	"port": Mule::p('sap.token.port'),
+	"method": "GET",
+	"path": Mule::p('sap.token.path.servicePo'),
+	"auth": {
+		"userName": Mule::p('sap.token.userName'),
+		"password": Mule::p('sap.token.password')
+	},
+	"headers": {
+		"X-CSRF-Token": "fetch",
+		"Content-Type": "application/json"
+	}
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<http:request method="#[vars.httpTokenDetails.method]" doc:name="HTTPS Request" doc:id="8b693afe-0e5e-4f56-b54f-4d73cee4e736" config-ref="HTTPS_Req_SAP_Token" path="#[vars.httpTokenDetails.path]" responseTimeout="#[300000]" >
+			<http:headers ><![CDATA[#[vars.httpTokenDetails.headers]]]></http:headers>
+		</http:request>
+		<ee:transform doc:name="final response" doc:id="207b146d-a3d5-4ae6-b470-6f528974cd97" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+ {
+		"Cookie": (attributes.headers[7] splitBy ";")[0] ++ ";" ++ (attributes.headers[8] splitBy ";")[0] ++ ";" ++ (attributes.headers[6] splitBy ";")[0] ++ ";",
+		"X-CSRF-Token": attributes.headers.'x-csrf-token',
+		"Content-Type": "application/json"
+	}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<os:store doc:name="Store" doc:id="95c7d457-da94-42d4-ab75-2746ec5d30f8" key="servicePoToken" objectStore="Object_store" />
+		<logger level="INFO" doc:name="After Logger" doc:id="431d8475-f90a-46f1-ae25-dd91aaa7b960" message='#[output application/json&#10;---&#10;{&#10;	"flowName": "service-po-token-flow",&#10;	"tracePoint": "AFTER REQUEST",&#10;	"responsePayload": payload&#10;}]' />
+		<error-handler ref="global-error-handler" />
+	</flow>
+	<flow name="miro-park-token-flow" doc:id="a291dcf7-b110-4319-8e6b-a2b713cc9d6b" >
+		<scheduler doc:name="Scheduler" doc:id="37906349-e2c8-4a49-b66f-7cd06bff8f6c" >
+			<scheduling-strategy >
+				<cron expression="${cron}" />
+			</scheduling-strategy>
+		</scheduler>
+		<ee:transform doc:name="Miro Park HTTP Details" doc:id="7921c518-5880-4623-b930-9052e42084a6">
+					<ee:message />
+					<ee:variables>
+						<ee:set-variable variableName="httpTokenDetails"><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"host": Mule::p('sap.token.host'),
+	"port": Mule::p('sap.token.port'),
+	"method": "GET",
+	"path": Mule::p('sap.token.path.miroPark'),
+	"auth": {
+		"userName": Mule::p('sap.token.userName'),
+		"password": Mule::p('sap.token.password')
+	},
+	"headers": {
+		"X-CSRF-Token": "fetch",
+		"Content-Type": "application/json"
+	}
+}]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+		<http:request method="#[vars.httpTokenDetails.method]" doc:name="HTTPS Request" doc:id="d6818256-0527-43a5-88f2-9d3ff9a303d5" config-ref="HTTPS_Req_SAP_Token" path="#[vars.httpTokenDetails.path]" responseTimeout="#[300000]">
+					<http:headers><![CDATA[#[vars.httpTokenDetails.headers]]]></http:headers>
+				</http:request>
+		<ee:transform doc:name="final response" doc:id="5177da32-b6e2-4273-8681-7063d2806c2f">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+ {
+		"Cookie": (attributes.headers[7] splitBy ";")[0] ++ ";" ++ (attributes.headers[8] splitBy ";")[0] ++ ";" ++ (attributes.headers[6] splitBy ";")[0] ++ ";",
+		"X-CSRF-Token": attributes.headers.'x-csrf-token',
+		"Content-Type": "application/json"
+	}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+		<os:store doc:name="Store" doc:id="f70c0a44-ccd0-4700-bdbb-92373a66edc4" key="miroParkToken" objectStore="Object_store" />
+		<logger level="INFO" doc:name="After Logger" doc:id="24047f37-37dc-4b04-8ca0-9af5de345a24" message='#[output application/json&#10;---&#10;{&#10;	"flowName": "miro-park-token-flow",&#10;	"tracePoint": "AFTER REQUEST",&#10;	"responsePayload": payload&#10;}]' />
+		<error-handler ref="global-error-handler" />
+	</flow>
+	<flow name="trip-details-token-flow" doc:id="24b3e6f4-8eef-4bab-a2c8-aea3878296b7" >
+		<scheduler doc:name="Scheduler" doc:id="a01d0f89-7ed2-4e1e-a9de-a407ed312f0c" >
+			<scheduling-strategy >
+				<cron expression="${cron}" />
+			</scheduling-strategy>
+		</scheduler>
+		<ee:transform doc:name="Trip Details HTTP Details" doc:id="9a730902-40c8-4962-b01b-eb6088bfbf0b">
+					<ee:message />
+					<ee:variables>
+						<ee:set-variable variableName="httpTokenDetails"><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"host": Mule::p('sap.token.host'),
+	"port": Mule::p('sap.token.port'),
+	"method": "GET",
+	"path": Mule::p('sap.token.path.tripdetails'),
+	"auth": {
+		"userName": Mule::p('sap.token.userName'),
+		"password": Mule::p('sap.token.password')
+	},
+	"headers": {
+		"X-CSRF-Token": "fetch",
+		"Content-Type": "application/json"
+	}
+}]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+		<http:request method="#[vars.httpTokenDetails.method]" doc:name="HTTPS Request" doc:id="ed4421c8-911e-4305-94b6-79e9efa50a0d" config-ref="HTTPS_Req_SAP_Token" path="#[vars.httpTokenDetails.path]" responseTimeout="#[300000]">
+					<http:headers><![CDATA[#[vars.httpTokenDetails.headers]]]></http:headers>
+				</http:request>
+		<ee:transform doc:name="final response" doc:id="8adf2cc7-4789-42a4-a2e6-81e810e915d5">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+ {
+		"Cookie": (attributes.headers[7] splitBy ";")[0] ++ ";" ++ (attributes.headers[8] splitBy ";")[0] ++ ";" ++ (attributes.headers[6] splitBy ";")[0] ++ ";",
+		"X-CSRF-Token": attributes.headers.'x-csrf-token',
+		"Content-Type": "application/json"
+	}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+		<os:store doc:name="Store" doc:id="eaa87aa3-8759-4083-9f7e-28b912f48c6d" key="tripdetailsToken" objectStore="Object_store" />
+		<logger level="INFO" doc:name="After Logger" doc:id="31a2b966-2e3d-4e02-9d2d-9ef123d64b6b" message='#[output application/json&#10;---&#10;{&#10;	"flowName": "trip-details-token-flow",&#10;	"tracePoint": "AFTER REQUEST",&#10;	"responsePayload": payload&#10;}]' />
+		<error-handler ref="global-error-handler" />
+	</flow>
+	<flow name="tracking-token-flow" doc:id="9421cae6-37dd-4799-96cc-39f62de8a523" >
+		<scheduler doc:name="Scheduler" doc:id="d33db58b-9a06-40bd-8996-a6992832d2ac" >
+			<scheduling-strategy >
+				<cron expression="${cron}" />
+			</scheduling-strategy>
+		</scheduler>
+		<ee:transform doc:name="Tracking HTTP Details" doc:id="890a76c1-b164-4ffd-99db-2fc66e5864f2">
+					<ee:message />
+					<ee:variables>
+						<ee:set-variable variableName="httpTokenDetails"><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"host": Mule::p('sap.token.host'),
+	"port": Mule::p('sap.token.port'),
+	"method": "GET",
+	"path": Mule::p('sap.token.path.tracking'),
+	"auth": {
+		"userName": Mule::p('sap.token.userName'),
+		"password": Mule::p('sap.token.password')
+	},
+	"headers": {
+		"X-CSRF-Token": "fetch",
+		"Content-Type": "application/json"
+	}
+}]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+		<http:request method="#[vars.httpTokenDetails.method]" doc:name="HTTPS Request" doc:id="e39418be-d86f-4842-a964-bede39c06288" config-ref="HTTPS_Req_SAP_Token" path="#[vars.httpTokenDetails.path]" responseTimeout="#[300000]">
+					<http:headers><![CDATA[#[vars.httpTokenDetails.headers]]]></http:headers>
+				</http:request>
+		<ee:transform doc:name="final response" doc:id="13bb986d-4886-442a-a6c0-9add06bf576d">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+ {
+		"Cookie": (attributes.headers[7] splitBy ";")[0] ++ ";" ++ (attributes.headers[8] splitBy ";")[0] ++ ";" ++ (attributes.headers[6] splitBy ";")[0] ++ ";",
+		"X-CSRF-Token": attributes.headers.'x-csrf-token',
+		"Content-Type": "application/json"
+	}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+		<os:store doc:name="Store" doc:id="d5c711be-bdda-404d-8b7b-cfe28324bb9a" key="trackingToken" objectStore="Object_store" />
+		<logger level="INFO" doc:name="After Logger" doc:id="bda27406-0d3b-41ca-a0af-437048b086c7" message='#[output application/json&#10;---&#10;{&#10;	"flowName": "tracking-token-flow",&#10;	"tracePoint": "AFTER REQUEST",&#10;	"responsePayload": payload&#10;}]' />
+		<error-handler ref="global-error-handler" />
+	</flow>
+	<sub-flow name="common-sap-rest-api-flow" doc:id="e1e5f0d5-a4c8-49a0-a6a4-f39757e20ea6" >
+		<logger level="INFO" doc:name="Before Logger" doc:id="e0fbca0d-8258-48fe-b221-f70229dadc5e" message='#[output application/json&#10;---&#10;{&#10;	"flowName": vars.flowName,&#10;	"tracePoint": "BEFORE REQUEST",&#10;	"requestPayload": payload&#10;}]' />
+		<http:request method="#[vars.attributesDetails.method]" doc:name="HTTPS Request" doc:id="f59922dc-6773-44af-8ca9-9bf9ca71bc81" responseTimeout="#[300000]" url="#[vars.attributesDetails.url]">
+			<http:headers ><![CDATA[#[vars.attributesDetails.headers]]]></http:headers>
+		</http:request>
+		<logger level="INFO" doc:name="After Logger" doc:id="8ac4e09d-b89b-4f70-a258-f2fdd5e2339c" message='#[output application/json&#10;---&#10;{&#10;	"flowName": vars.flowName,&#10;	"tracePoint": "AFTER REQUEST",&#10;	"responsePayload": payload&#10;}]' />
+	</sub-flow>
+</mule>

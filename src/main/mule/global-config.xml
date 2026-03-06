@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<configuration-properties doc:name="Configuration properties" doc:id="388a77a5-12fb-432d-b698-77ddacd51e7c" file="config\api-${env}-config.yaml" />
+	<configuration-properties doc:name="Configuration properties" doc:id="d2cef38e-d5f1-4ae0-a7af-ec7041086dfa" file="config\api-common-config.yaml" />
+	<configuration-properties doc:name="Configuration properties" doc:id="3c78ced4-d183-4733-b40f-7c5837c79576" file="config\vault\api-${env}-config.yaml" />
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="5e9240c6-5a1c-4190-b990-b9e42451b502" file="config\vault\api-${env}-config.yaml" key="${secret.key}" />
+	<http:request-config name="HTTP_Request_config" doc:name="HTTP Request config" doc:id="52fdecfc-835c-4af1-8486-dfb946477eb0" >
+		<http:request-connection protocol="HTTPS" host="#[vars.httpDetails.host]" port="#[vars.httpDetails.port]" />
+	</http:request-config>
+	
+	<!-- <api-gateway:autodiscovery apiId="${api.id}" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="7835e965-94d6-4cae-b8b2-991b91dad190" flowRef="sap-superprocure-sys-api-main" />	
+	 -->  
+	<configuration doc:name="Configuration" doc:id="1caeb896-162e-42d8-8f07-86fa28b32303" defaultErrorHandler-ref="global-error-handler" />
+	<http:request-config name="HTTPS_Req_SAP_Token" doc:name="HTTP Request configuration" doc:id="2b9e6469-8fa5-45ed-9020-cc6deb36d404" enableCookies="false">
+		<http:request-connection protocol="HTTPS" host="#[vars.httpTokenDetails.host]" port="#[vars.httpTokenDetails.port]" >
+			<http:authentication >
+				<http:basic-authentication username="#[vars.httpTokenDetails.auth.userName]" password="#[vars.httpTokenDetails.auth.password]" />
+			</http:authentication>
+		</http:request-connection>
+	</http:request-config>
+	<os:object-store name="Object_store" doc:name="Object store" doc:id="12251e03-1a98-4ab4-afab-871b708ed08a" />
+</mule>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="tracking-impl-test-suite.xml" />
+	<munit:test name="tracking-impl-test-suite-post-tracking-impl-main-flowTest" doc:id="b45c2c09-23a0-4aa4-9d44-1bd1e56c4430" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="os:retrieve" doc:id="a2d86dc2-afe1-4db4-9be9-243ccbcc3bbf" processor="os:retrieve">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="f10724dc-5c8f-48a8-80ef-2985dbbe8cab" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="http:request" doc:id="50db221c-c845-46ee-8eb9-bef9ad073e41" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="f59922dc-6773-44af-8ca9-9bf9ca71bc81" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to post-tracking-impl-main-flow" doc:id="c6de56b4-1728-4fd0-a320-88394c1952bb" name="post-tracking-impl-main-flow"/>
+		</munit:execution>
+	</munit:test>
+
+
+</mule>

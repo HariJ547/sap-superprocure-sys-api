@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="miro-park-impl-test-suite.xml" />
+	<munit:test name="miro-park-impl-test-suite-miro-park-impl-main-flowTest" doc:id="c4a86330-fc32-4246-af8e-ce7d6acb4f9b" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="os:retrieve" doc:id="de25339e-a143-447f-a5c6-527a49ac3695" processor="os:retrieve">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="f10724dc-5c8f-48a8-80ef-2985dbbe8cab" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="http:request" doc:id="c5d25449-3c39-4e6e-aebe-99fab0c162be" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="f59922dc-6773-44af-8ca9-9bf9ca71bc81" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to miro-park-impl-main-flow" doc:id="ab123fe8-7bef-405f-8772-a502bf8062a7" name="miro-park-impl-main-flow"/>
+		</munit:execution>
+	</munit:test>
+
+
+</mule>

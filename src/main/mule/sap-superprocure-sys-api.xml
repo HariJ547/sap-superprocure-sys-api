@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <http:listener-config name="sap-superprocure-sys-api-httpListenerConfig">
+        <http:listener-connection host="${http.host}" port="${http.port}" />
+    </http:listener-config>
+    <apikit:config name="sap-superprocure-sys-api-config" api="resource::77244e51-10b3-4e70-b389-4f02ff9126da:sap-superpocure-sys-api:1.0.5:raml:zip:sap-superprocure-sys-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+	<flow name="sap-superprocure-sys-api-main">
+        <http:listener config-ref="sap-superprocure-sys-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="sap-superprocure-sys-api-config"/>
+		<error-handler ref="global-error-handler" />
+    </flow>
+    <flow name="sap-superprocure-sys-api-console">
+        <http:listener config-ref="sap-superprocure-sys-api-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="sap-superprocure-sys-api-config"/>
+    </flow>
+    <flow name="post:\cancelTransaction:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="post-cancel-transactions-impl-flow" doc:id="6cb517ce-a1ca-4c08-8f23-541128581e0f" name="post-cancel-transactions-impl-flow"/>
+		<ee:transform doc:name="finel response - removeSpacesFromJson">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+var removeSpacefromJson = write(payload, "application/json", {"indent":false}) 
+output application/java
+---
+removeSpacefromJson replace " " with ""]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+    <flow name="post:\goodsReceivedNotes:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="post-goods-received-notes-impl-flow" doc:id="75a8d96f-86cb-4a86-ad19-36cc64405dab" name="post-goods-received-notes-impl-flow"/>
+		<ee:transform doc:name="finel response - removeSpacesFromJson" doc:id="64663700-cdd8-4a15-8957-655afc105787" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+var removeSpacefromJson = write(payload, "application/json", {"indent":false}) 
+output application/java
+---
+removeSpacefromJson replace " " with ""]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="post:\ibd:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="post-ibd-impl-flow" doc:id="6110b43d-4a60-4ce7-8ad4-dedbb8f90f5b" name="post-ibd-impl-flow"/>
+		<ee:transform doc:name="finel response - removeSpacesFromJson" doc:id="83027137-1ecd-4cea-b959-da6370c22449" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+var removeSpacefromJson = write(payload, "application/json", {"indent":false}) 
+output application/java
+---
+removeSpacefromJson replace " " with ""]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="post:\invoiceDetails:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="post-invoice-details-impl-flow" doc:id="62c4e77d-2cd7-4d05-ac09-a9e4374ba096" name="post-invoice-details-impl-flow" />
+		<ee:transform doc:name="finel response - removeSpacesFromJson" doc:id="fc353a23-c314-4d37-a0be-4f5b9240d76e" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+var removeSpacefromJson = write(payload, "application/json", {"indent":false}) 
+output application/java
+---
+removeSpacefromJson replace " " with ""]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="post:\miroAccount:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="post-miro-account-impl-flow" doc:id="db89fbff-20a2-48f6-a77f-13c84ed28d92" name="post-miro-account-impl-flow" />
+		<ee:transform doc:name="finel response - removeSpacesFromJson" doc:id="2176072e-5a58-49d3-a969-57178084eb1b" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+var removeSpacefromJson = write(payload, "application/json", {"indent":false}) 
+output application/java
+---
+removeSpacefromJson replace " " with ""]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="post:\miroPark:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="miro-park-impl-main-flow" doc:id="313522ad-8bfb-45c6-b390-5ddab2f8882e" name="miro-park-impl-main-flow"/>
+    </flow>
+    <flow name="post:\miroPayment:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="post-miro-payment-impl-flow" doc:id="faf2d091-df4c-4d2e-8da1-722691312405" name="post-miro-payment-impl-flow" />
+		<ee:transform doc:name="finel response - removeSpacesFromJson" doc:id="0e80047c-00c7-4a5b-ac23-a7d584ba8b57" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+var removeSpacefromJson = write(payload, "application/json", {"indent":false}) 
+output application/java
+---
+removeSpacefromJson replace " " with ""]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="post:\requisition\create:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="post-requisition-create-impl-flow" doc:id="4265a208-aa9e-4cfa-9761-b1404eebe5ca" name="post-requisition-create-impl-flow" />
+		<ee:transform doc:name="finel response - removeSpacesFromJson" doc:id="361a1379-e8ab-476e-b21f-8233ace2b27d" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+var removeSpacefromJson = write(payload, "application/json", {"indent":false}) 
+output application/java
+---
+removeSpacefromJson replace " " with ""]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="post:\requisitionResponse:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="requisition-response-main-flow" doc:id="f9f773ff-75f3-4ff8-8b87-3df10bfd25e8" name="post-requisition-response-main-flow"/>
+    </flow>
+    <flow name="post:\serviceEntry:application\json:sap-superprocure-sys-api-config">
+		<flow-ref doc:name="post-service-entry-impl-flow" doc:id="81ab45b7-178d-4226-a92c-c894eaae5ff2" name="post-service-entry-impl-flow" />
+		<ee:transform doc:name="finel response - removeSpacesFromJson" doc:id="642ce249-abbe-4ce2-9819-c64ef826d8b2" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+var removeSpacefromJson = write(payload, "application/json", {"indent":false}) 
+output application/java
+---
+removeSpacefromJson replace " " with ""]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="post:\servicePo:application\json:sap-superprocure-sys-api-config">
+        <flow-ref doc:name="service-po-main-flow" doc:id="4fd52149-0533-4c6c-8bd3-012a68930c70" name="post-service-po-main-flow"/>
+    </flow>
+    <flow name="post:\tracking:application\json:sap-superprocure-sys-api-config">
+        <flow-ref doc:name="tracking-impl-main-flow" doc:id="7cdf80be-67ab-4272-abb7-ed1370194d60" name="post-tracking-impl-main-flow"/>
+    </flow>
+    <flow name="post:\tripDetails:application\json:sap-superprocure-sys-api-config">
+        <flow-ref doc:name="trip-details-impl-main-flow" doc:id="6d80b85d-651c-43bb-8594-e9b3225938f5" name="post-trip-details-impl-main-flow"/>
+    </flow>
+</mule>

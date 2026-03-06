@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="common-test-suite.xml" />
+	<munit:test name="common-test-suite-requisition-response-token-flowTest" doc:id="e1e4cee2-b39f-4fe5-83c9-77215dff27aa" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="a1733bee-7fe2-41dd-87e5-e7a211816f6e" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="7cfbc461-d5b7-4640-93b4-ed31d6833987" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:attributes value='#[{&#10;  "headers": {&#10;    "date": "Tue, 03 Mar 2026 08:20:39 GMT",&#10;    "server": "SAP NetWeaver Application Server 7.53 / AS Java 7.50",&#10;    "x-csrf-token": "Zq16TyuZrPHDP-OInq11KZA4zUDhMZQ9bB8",&#10;    "content-type": "application/atomsvc+xml;charset=utf-8",&#10;    "dataserviceversion": "1.0",&#10;    "content-length": "1196",&#10;    "set-cookie": "saplb_*=(J2EE4848920)4848950; Version=1; Path=/",&#10;    "set-cookie": "JSESSIONID=gb2K6Myki1lTxeQpM0I2qsku8MiynAE2_UkA_SAPMXJ1UbX6irett5NyBVKM1Rvq; Version=1; Path=/",&#10;    "set-cookie": "JSESSIONMARKID=MjWkdQhVOCxaxH6J8gKyi_wzLEBM-jjz1sHzb9SQA; Version=1; Path=/",&#10;    "set-cookie": "sapextlb_GPQ=SAP_WDISP_EXTSRV_0_6A19DDB742179278; path=/; HttpOnly"&#10;  }&#10;}]' mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="os:store" doc:id="d54e800e-ffd7-4c10-bc7f-ada8bbc2f03e" processor="os:store">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="b70f91b1-fdc6-417e-ae06-d60901dfce0b" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="requisitionResponseToken" attributeName="key" />
+					<munit-tools:with-attribute whereValue="Object_store" attributeName="objectStore" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to requisition-response-token-flow" doc:id="57b6f34d-2374-4da2-86f4-4441337603c6" name="requisition-response-token-flow"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="common-test-suite-service-po-token-flowTest" doc:id="686dcc2c-ab23-4c7d-b2ad-82de4192c1ee" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="bd192378-3a98-43ac-ae4e-2ddd3f328983" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="8b693afe-0e5e-4f56-b54f-4d73cee4e736" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="os:store" doc:id="6734f003-c58d-4c95-9603-f5ede59755f0" processor="os:store">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="95c7d457-da94-42d4-ab75-2746ec5d30f8" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="servicePoToken" attributeName="key" />
+					<munit-tools:with-attribute whereValue="Object_store" attributeName="objectStore" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to service-po-token-flow" doc:id="d218074b-f35f-49cf-aac0-d5b502df6100" name="service-po-token-flow"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="common-test-suite-miro-park-token-flowTest" doc:id="41a4698a-e35a-4482-8476-e0f3474e68fd" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="20919c68-38af-4367-a4ad-3dcc0faa7b3e" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="d6818256-0527-43a5-88f2-9d3ff9a303d5" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="os:store" doc:id="1ec0b4cf-ad5d-4b7f-bcf9-16a9995a2d9f" processor="os:store">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="f70c0a44-ccd0-4700-bdbb-92373a66edc4" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="miroParkToken" attributeName="key" />
+					<munit-tools:with-attribute whereValue="Object_store" attributeName="objectStore" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to miro-park-token-flow" doc:id="6bf8cebd-b882-46b6-8634-aad607cfb6da" name="miro-park-token-flow"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="common-test-suite-trip-details-token-flowTest" doc:id="5339c1b6-f0e2-4c7e-9825-106bdc2a8071" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="d31df4a6-25e8-49ca-a06d-838b8911fc8d" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="ed4421c8-911e-4305-94b6-79e9efa50a0d" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="os:store" doc:id="31da8e63-c537-4d33-922d-b60c9b92fedd" processor="os:store">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="eaa87aa3-8759-4083-9f7e-28b912f48c6d" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="tripdetailsToken" attributeName="key" />
+					<munit-tools:with-attribute whereValue="Object_store" attributeName="objectStore" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to trip-details-token-flow" doc:id="719a8f48-7152-42a3-bde1-2dff54516ce6" name="trip-details-token-flow"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="common-test-suite-tracking-token-flowTest" doc:id="49dbad1c-991f-43ef-8c17-0b346cf7a885" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="http:request" doc:id="4f49a9a9-a285-4e46-8d44-f49013fd61fb" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="e39418be-d86f-4842-a964-bede39c06288" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="os:store" doc:id="6d76bf59-3e50-4d13-b4b7-7811dc16da63" processor="os:store">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="d5c711be-bdda-404d-8b7b-cfe28324bb9a" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="trackingToken" attributeName="key" />
+					<munit-tools:with-attribute whereValue="Object_store" attributeName="objectStore" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to tracking-token-flow" doc:id="53ed551e-ea64-417c-a55a-bb5a3a6de6a7" name="tracking-token-flow"/>
+		</munit:execution>
+	</munit:test>
+
+
+</mule>
